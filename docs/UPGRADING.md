@@ -2,9 +2,37 @@
 
 ## Table of contents
 
+- [Upgrading to 1.3.0](#upgrading-to-130)
 - [Upgrading to the next minor (write units)](#upgrading-to-the-next-minor-write-units)
 - [Upgrading to 1.1.0](#upgrading-to-110)
 - [Adopting 1.0.0](#adopting-100)
+
+## Upgrading to 1.3.0
+
+```bash
+composer update nowo-tech/mcp-kit-bundle
+```
+
+The update installs the new dependency `nowo-tech/correlation-contract` (`^0.1`: interfaces and a value object, no
+dependency beyond PHP). No configuration changes.
+
+**`request_id` in error answers.** When your application registers a `Nowo\CorrelationContract\CorrelationIdProviderInterface`
+service (an alias of that interface to your provider), the errors an MCP client sees gain the provider's current id:
+
+```json
+{"ECODE": "ACCESS_001", "err": "Not found", "request_id": "3f9c1d0a7b2e4c58"}
+```
+
+```json
+{"jsonrpc": "2.0", "id": 1, "error": {"code": -32601, "message": "Method not found", "data": {"request_id": "3f9c1d0a7b2e4c58"}}}
+```
+
+The first is a tool error result (`isError: true`, the JSON in `content[0].text`), the second a JSON-RPC error. Without
+a provider, without an id at that moment, or when the provider throws, the bodies stay as in 1.2 (the field is left out,
+never `null`). The bundle registers no provider and never reads or echoes an inbound header such as `X-Request-Id`: set
+your provider's id before the endpoint runs (at the start of the request). A client that rejects unknown fields in these
+bodies must accept `request_id`; a tool that puts its own `request_id` in `McpToolError::$extra` has it replaced by the
+provider's id (or dropped when there is none).
 
 ## Upgrading to the next minor (write units)
 

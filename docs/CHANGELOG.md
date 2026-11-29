@@ -5,6 +5,17 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- **`request_id` in tool errors and JSON-RPC errors.** When the host registers a
+  `Nowo\CorrelationContract\CorrelationIdProviderInterface` service (new dependency `nowo-tech/correlation-contract`
+  `^0.1`: interfaces and a value object, nothing else), every tool error result (`isError: true`, including `SAVED_001`)
+  gains `"request_id": "<id>"` in its JSON body, and every JSON-RPC error with a body gains `error.data.request_id`
+  (an error that already has `data` keeps it). The id is the provider's current id at the moment of the answer.
+  Without a provider, without an id, or when the provider throws, the bodies are the 1.2 bodies (the field is left out,
+  never `null`). An inbound header is never read or echoed. Stateless, so safe in worker mode (spec
+  `specs/002-request-id`).
+
 ### Changed
 
 - PHP 8.6: `composer.json` allows PHP below 8.7 (was below 8.6). CI adds a forward-compatibility workflow with a
