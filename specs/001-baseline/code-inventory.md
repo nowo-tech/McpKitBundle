@@ -2,7 +2,7 @@
 
 **Baseline spec**: [`spec.md`](spec.md)  
 **Package**: `nowo-tech/mcp-kit-bundle`  
-**Last audited**: 2026-11-16 (sweep: 2026-11-08 baseline + later sources)
+**Last audited**: 2026-11-29 (sweep: 2026-11-08 baseline + later sources + 1.3 request id)
 
 Scope: every file under `src/` plus the shipped route imports under `config/routes/`.
 
@@ -105,6 +105,12 @@ Scope: every file under `src/` plus the shipped route imports under `config/rout
 | `src/Paging/McpCursor.php` | Paging | FR-PAGE-001 |
 | `src/Paging/McpCursorSigner.php` | Paging | FR-PAGE-001 |
 | `src/Paging/McpLimits.php` | Paging | FR-PAGE-001 |
+
+## Request id of error answers (1.3)
+
+| Source file | Spec section | Requirement IDs |
+| --- | --- | --- |
+| `src/Correlation/McpRequestCorrelation.php` | The id of the request an error answers, from the host's correlation provider (none: no field); stateless, worker safe ([`specs/002-request-id`](../002-request-id/spec.md)) | FR-RID-001..004, FR-RID-006 |
 
 ## Sources added after the last baseline review (sweep 2026-11-16)
 

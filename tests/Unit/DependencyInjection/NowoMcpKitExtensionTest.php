@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Nowo\McpKitBundle\Tests\Unit\DependencyInjection;
 
+use Nowo\CorrelationContract\CorrelationIdProviderInterface;
 use Nowo\McpKitBundle\Bridge\TransactionDoctrine\TransactionDoctrineWriteRunner;
+use Nowo\McpKitBundle\Correlation\McpRequestCorrelation;
 use Nowo\McpKitBundle\DependencyInjection\Configuration;
 use Nowo\McpKitBundle\DependencyInjection\NowoMcpKitExtension;
 use Nowo\McpKitBundle\Http\McpEndpointController;
@@ -24,6 +26,7 @@ use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\ContainerInterface;
 use Symfony\Component\DependencyInjection\Reference;
 
+use function array_key_last;
 use function str_repeat;
 
 #[CoversClass(NowoMcpKitExtension::class)]
@@ -60,6 +63,25 @@ final class NowoMcpKitExtensionTest extends TestCase
 
         self::assertTrue($container->getDefinition(McpEndpointController::class)->isPublic());
         self::assertSame(['https://a.example'], $container->getDefinition(NowoMcpKitExtension::OPTIONS_ID)->getArgument(0));
+    }
+
+    /** Spec 004: the request id reads the host's provider when there is one, and nothing otherwise. */
+    #[Test]
+    public function theRequestIdIsWiredToTheOptionalHostProvider(): void
+    {
+        $container = new ContainerBuilder();
+        (new NowoMcpKitExtension())->load([['enabled' => true, 'hooks' => ['authenticator' => 'app.auth']]], $container);
+
+        $provider = $container->getDefinition(McpRequestCorrelation::class)->getArgument(0);
+        self::assertInstanceOf(Reference::class, $provider);
+        self::assertSame(CorrelationIdProviderInterface::class, (string) $provider);
+        self::assertSame(ContainerInterface::NULL_ON_INVALID_REFERENCE, $provider->getInvalidBehavior());
+        foreach ([McpToolInvoker::class, McpEndpointController::class] as $id) {
+            $arguments = $container->getDefinition($id)->getArguments();
+            $last      = $arguments[array_key_last($arguments)];
+            self::assertInstanceOf(Reference::class, $last, $id);
+            self::assertSame(McpRequestCorrelation::class, (string) $last, $id);
+        }
     }
 
     /**

@@ -211,6 +211,11 @@ as `current_revision`. `McpToolError` refuses an `ECODE` other than `ABC_123`, a
 characters or holds control characters, and `extra` values other than ids (`^[A-Za-z0-9._:-]{0,128}$`), finite
 numbers, booleans and null under snake_case keys. Anything else a tool throws is `-32603` with no detail.
 
+**Request id (1.3).** When the host registers a `Nowo\CorrelationContract\CorrelationIdProviderInterface` service that has
+an id for the request, every tool error carries `"request_id"` in its body and every JSON-RPC error with a body carries
+`error.data.request_id` (an error with its own `data` keeps it). Quote it in a support request. Without an id the field is
+absent (never `null`); an `X-Request-Id` header the client sends is not echoed.
+
 **A committed write is never answered as an error.** When an additive or destructive tool returned but its result
 cannot be shown (output schema mismatch, envelope misuse, invalid UTF-8, above `max_result_bytes`), the answer is the
 error result `{"ECODE": "SAVED_001", "err": "The change was saved, but its result could not be returned. Do not repeat

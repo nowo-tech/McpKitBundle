@@ -7,6 +7,7 @@ namespace Nowo\McpKitBundle\Http;
 use JsonException;
 use Nowo\McpKitBundle\Context\McpCallContext;
 use Nowo\McpKitBundle\Context\McpClientInfo;
+use Nowo\McpKitBundle\Correlation\McpRequestCorrelation;
 use Nowo\McpKitBundle\Protocol\JsonRpcError;
 use Nowo\McpKitBundle\Protocol\McpEra;
 use Nowo\McpKitBundle\Protocol\McpProtocol;
@@ -74,6 +75,7 @@ final readonly class McpEndpointController
      * @param McpEndpointOptions $options endpoint options
      * @param ClockInterface $clock clock for `Retry-After`
      * @param LoggerInterface|null $logger logger (exception classes only, never bodies or credentials)
+     * @param McpRequestCorrelation|null $correlation adds `request_id` to `error.data`; null: the 1.2 bodies
      */
     public function __construct(
         private McpAuthenticatorInterface|McpRequestAuthenticatorInterface $authenticator,
@@ -84,6 +86,7 @@ final readonly class McpEndpointController
         private McpEndpointOptions $options,
         private ClockInterface $clock,
         ?LoggerInterface $logger = null,
+        private ?McpRequestCorrelation $correlation = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
@@ -440,8 +443,16 @@ final readonly class McpEndpointController
             $body['id'] = $id;
         }
         $body['error'] = ['code' => $error->errorCode, 'message' => $error->errorMessage];
-        if ($error->data !== null) {
-            $body['error']['data'] = $error->data;
+        // 1.3 (spec 004): `error.data.request_id` from the host's provider, when it has an id (an error without data gets
+        // `{"request_id"}` as its data); no id: the 1.2 body.
+        $data      = $error->data;
+        $requestId = $this->correlation?->requestId();
+        if ($requestId !== null) {
+            $data = [McpRequestCorrelation::FIELD => $requestId] + ($data ?? []);
+            // A `request_id` already in `data` would be the host's own field: the provider's id wins.
+        }
+        if ($data !== null) {
+            $body['error']['data'] = $data;
         }
 
         return new JsonResponse($body, $error->statusFor($era), $error->headers);

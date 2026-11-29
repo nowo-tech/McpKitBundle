@@ -8,6 +8,7 @@ use JsonException;
 use LengthException;
 use LogicException;
 use Nowo\McpKitBundle\Context\McpCallContext;
+use Nowo\McpKitBundle\Correlation\McpRequestCorrelation;
 use Nowo\McpKitBundle\Envelope\McpEnvelope;
 use Nowo\McpKitBundle\Event\McpCallOutcome;
 use Nowo\McpKitBundle\Event\McpKitEvents;
@@ -98,6 +99,7 @@ final readonly class McpToolInvoker
      * @param LoggerInterface|null $logger logger (tool names, outcomes and exception classes only)
      * @param McpWriteRunnerInterface|null $writeRunner runs write tools as write units; null: they run once, unwrapped
      * @param McpPrincipalRefresherInterface|null $principalRefresher reloads the principal after a unit cleared the entity managers
+     * @param McpRequestCorrelation|null $correlation adds `request_id` to the tool errors; null: the 1.2 bodies
      */
     public function __construct(
         private McpToolRegistry $registry,
@@ -110,6 +112,7 @@ final readonly class McpToolInvoker
         ?LoggerInterface $logger = null,
         private ?McpWriteRunnerInterface $writeRunner = null,
         private ?McpPrincipalRefresherInterface $principalRefresher = null,
+        private ?McpRequestCorrelation $correlation = null,
     ) {
         $this->logger = $logger ?? new NullLogger();
     }
@@ -394,8 +397,9 @@ final readonly class McpToolInvoker
             }
         }
 
+        $body            = ['ECODE' => self::SAVED_ECODE, 'err' => self::SAVED_WITHOUT_RESULT, 'saved' => true, 'ids' => (object) $ids];
         $answer          = new stdClass();
-        $answer->content = [['type' => 'text', 'text' => McpEnvelope::text(['ECODE' => self::SAVED_ECODE, 'err' => self::SAVED_WITHOUT_RESULT, 'saved' => true, 'ids' => (object) $ids], true)]];
+        $answer->content = [['type' => 'text', 'text' => McpEnvelope::text($this->correlation instanceof McpRequestCorrelation ? $this->correlation->stamp($body) : $body, true)]];
         $answer->isError = true;
 
         return $answer;
@@ -424,6 +428,10 @@ final readonly class McpToolInvoker
             if (!isset($body[$key])) {
                 $body[$key] = $value;
             }
+        }
+        // 1.3 (spec 004): the host's request id, when it has one; it replaces a `request_id` a tool put in `extra`.
+        if ($this->correlation instanceof McpRequestCorrelation) {
+            $body = $this->correlation->stamp($body);
         }
 
         $answer          = new stdClass();

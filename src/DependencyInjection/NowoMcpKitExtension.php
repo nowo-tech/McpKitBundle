@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace Nowo\McpKitBundle\DependencyInjection;
 
+use Nowo\CorrelationContract\CorrelationIdProviderInterface;
 use Nowo\McpKitBundle\Bridge\TransactionDoctrine\TransactionDoctrineWriteRunner;
 use Nowo\McpKitBundle\Context\McpCallContextProvider;
+use Nowo\McpKitBundle\Correlation\McpRequestCorrelation;
 use Nowo\McpKitBundle\DependencyInjection\Compiler\McpRegistryPass;
 use Nowo\McpKitBundle\Http\McpEndpointController;
 use Nowo\McpKitBundle\Http\McpEndpointOptions;
@@ -136,6 +138,12 @@ final class NowoMcpKitExtension extends Extension
             $principalRefresher = new Reference($config['hooks']['principal_refresher'] ?? UserProviderPrincipalRefresher::class);
         }
 
+        // 1.3 (spec 004): `request_id` of tool errors and JSON-RPC `error.data`. The host's CorrelationIdProviderInterface
+        // service (an alias it registers) when there is one; otherwise the contract's null provider (no field).
+        $container->register(McpRequestCorrelation::class, McpRequestCorrelation::class)->setArguments([
+            new Reference(CorrelationIdProviderInterface::class, ContainerInterface::NULL_ON_INVALID_REFERENCE),
+        ]);
+
         $container->registerForAutoconfiguration(McpToolInterface::class)->addTag(McpRegistryPass::TOOL_TAG);
         $container->register(DenyingMcpToolAuthorizer::class, DenyingMcpToolAuthorizer::class);
         $container->register(McpToolRegistry::class, McpToolRegistry::class)->setArguments([[], new ServiceLocatorArgument([])]);
@@ -150,6 +158,7 @@ final class NowoMcpKitExtension extends Extension
             new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
             $writeRunner,
             $principalRefresher,
+            new Reference(McpRequestCorrelation::class),
         ]);
 
         $container->registerForAutoconfiguration(McpResourceTemplateInterface::class)->addTag(McpRegistryPass::TEMPLATE_TAG);
@@ -193,6 +202,7 @@ final class NowoMcpKitExtension extends Extension
                 new Reference(self::OPTIONS_ID),
                 new Reference('nowo_mcp_kit.clock'),
                 new Reference('logger', ContainerInterface::NULL_ON_INVALID_REFERENCE),
+                new Reference(McpRequestCorrelation::class),
             ])
             ->setPublic(true)
             ->addTag('controller.service_arguments'));
