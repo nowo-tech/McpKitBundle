@@ -6,12 +6,15 @@ All notable changes to this project are documented here. The format follows
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+- [[1.3.1] - 2026-12-16](#131---2026-12-16)
 - [[1.3.0] - 2026-11-29](#130---2026-11-29)
 - [[1.2.0] - 2026-11-18](#120---2026-11-18)
 - [[1.1.0] - 2026-11-11](#110---2026-11-11)
 - [[1.0.0] - 2026-11-08](#100---2026-11-08)
 
 ## [Unreleased]
+
+## [1.3.1] - 2026-12-16
 
 ### Fixed
 
@@ -21,7 +24,6 @@ All notable changes to this project are documented here. The format follows
 
 - Dependency updates (2026-12) and the code/test fixes the new tool versions require; no runtime change.
 - Demo: Symfony 8.2.
-
 
 ## [1.3.0] - 2026-11-29
 
