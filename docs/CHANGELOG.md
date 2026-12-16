@@ -13,6 +13,10 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- `McpResourceReader` now types the event dispatcher against `Symfony\Contracts\EventDispatcher\EventDispatcherInterface` (it only dispatches); the `Symfony\Component\EventDispatcher\EventDispatcherInterface` autowiring alias is deprecated in Symfony 8.2. `McpToolInvoker` keeps the Component interface because it calls `hasListeners()`. `symfony/event-dispatcher-contracts` is now a direct requirement.
+
 ### Changed
 
 - Dependency updates (2026-12) and the code/test fixes the new tool versions require; no runtime change.
