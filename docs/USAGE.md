@@ -7,6 +7,10 @@
 - [Methods](#methods)
 - [Hooks](#hooks)
 - [Tools](#tools)
+  - [Build-time rules](#build-time-rules)
+  - [Kinds and annotations](#kinds-and-annotations)
+  - [Listing and calling](#listing-and-calling)
+  - [Idempotency](#idempotency)
 - [Resource templates](#resource-templates)
 - [Paging and caps](#paging-and-caps)
 - [Untrusted content](#untrusted-content)
@@ -15,7 +19,9 @@
 - [Call context](#call-context)
 - [Standard Symfony host](#standard-symfony-host)
 - [DDD host](#ddd-host)
+  - [Using it from a DDD / hexagonal application](#using-it-from-a-ddd--hexagonal-application)
 - [Connecting a client](#connecting-a-client)
+- [Conformance](#conformance)
 
 ## Endpoint
 
