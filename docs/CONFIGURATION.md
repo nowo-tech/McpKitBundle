@@ -121,7 +121,7 @@ budgets, whether the endpoint is available now) is asked to its own services on 
 | `limits.max_text_chars`, `.max_list_rows`, `.max_result_bytes` | int (≥ 1) / int (≥ 1) / int (≥ 1024) | `100000` / `50` / `2097152` | no | yes | size limits of an answer |
 | `limits.slow_call_ms` | int (≥ 0, ms) | `2000` | no | yes | time limit above which a call is logged as slow |
 | `maintenance_retry_after` | int (≥ 1, s) | `60` | no | yes | `Retry-After` of the maintenance answer; needed while the database may be down |
-| `firewall_check` | bool | `true` | no | yes | **security control**: checks the firewall user; `false` is refused unless `kernel.debug` is true |
+| `firewall_check` | bool | `true` | no | yes | **security control**: checks the firewall user; `false` is refused unless `kernel.debug` is true. Literal value only: `%env(...)%` is refused |
 | `write_unit.enabled` | bool | `false` | no | yes | compile-time wiring: whether write tools run in a write unit |
 | `hooks.authenticator`, `.authorizer`, `.rate_limiter`, `.availability`, `.principal_refresher` | string\|null | `null` (the authenticator is required when `enabled`) | no | yes | compile-time wiring: service ids |
 

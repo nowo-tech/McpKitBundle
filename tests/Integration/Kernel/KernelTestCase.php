@@ -54,8 +54,9 @@ abstract class KernelTestCase extends TestCase
      * @param array<string, string> $services extra service id => class (autoconfigured, public)
      * @param array<string, mixed>|null $security security configuration (null: the default stateless firewall)
      * @param array<string, mixed> $framework extra FrameworkBundle configuration
+     * @param array<string, bool|string> $parameters container parameters
      */
-    protected function bootKernel(array $config = [], array $services = [], ?array $security = null, ?Closure $routes = null, bool $withSecurity = true, bool $debug = false, array $framework = []): McpKitTestKernel
+    protected function bootKernel(array $config = [], array $services = [], ?array $security = null, ?Closure $routes = null, bool $withSecurity = true, bool $debug = false, array $framework = [], array $parameters = []): McpKitTestKernel
     {
         $id     = (string) preg_replace('/\W+/', '_', static::class . '_' . $this->name() . '_' . count($this->kernels));
         $config = array_replace_recursive([
@@ -73,7 +74,10 @@ abstract class KernelTestCase extends TestCase
         ];
         $kernel = new McpKitTestKernel(
             $id,
-            static function ($container) use ($config, $services, $security, $withSecurity): void {
+            static function ($container) use ($config, $services, $security, $withSecurity, $parameters): void {
+                foreach ($parameters as $name => $value) {
+                    $container->parameters()->set($name, $value);
+                }
                 $container->extension('nowo_mcp_kit', $config);
                 if ($withSecurity) {
                     $container->extension('security', $security);
