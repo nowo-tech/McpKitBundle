@@ -2,7 +2,7 @@
 
 **Baseline spec**: [`spec.md`](spec.md)  
 **Package**: `nowo-tech/mcp-kit-bundle`  
-**Last audited**: 2026-11-29 (sweep: 2026-11-08 baseline + later sources + 1.3 request id)
+**Last audited**: 2026-12-30 (v1.3.1: coverage summary added; sweep 2026-11-29: 2026-11-08 baseline + later sources + 1.3 request id)
 
 Scope: every file under `src/` plus the shipped route imports under `config/routes/`.
 
@@ -123,3 +123,13 @@ These 5 `src/` files were added by releases after the last review. Each row maps
 | `src/Http/McpHttpRequestSecrets.php` | Transport: Holds the raw values of the sensitive headers of each McpHttpRequest outside the object, so no dump of the object (Va... | FR-PROTO-001 |
 | `src/Security/McpRequestAuthenticatorInterface.php` | Security hooks: The host's token check, required with `enabled: true` (the bundle stores no tokens). | FR-SEC-001 |
 | `src/Security/McpRequestAvailabilityInterface.php` | Security hooks: The host's switches (an instance setting that turns MCP off, maintenance), with a framework-free view of the request. | FR-SEC-001 |
+
+## Coverage summary
+
+| Category | Files | Mapped |
+| --- | ---: | ---: |
+| `src/` | 70 | 70 |
+| Shipped route imports (`config/routes/`) | 1 | 1 |
+| **Total production sources** | **71** | **71** |
+
+Audit command: `git ls-files src config/routes | wc -l` -> **71** (2026-12-30, v1.3.1).
