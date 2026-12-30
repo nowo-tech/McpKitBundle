@@ -47,6 +47,7 @@ nowo_mcp_kit:
 - [Firewall](#firewall)
 - [Versions](#versions)
 - [Write units](#write-units)
+- [Runtime settings (REQ-RUNTIME-004)](#runtime-settings-req-runtime-004)
 
 ## Route
 
@@ -102,3 +103,26 @@ build otherwise). The tool's execution then runs inside transaction-doctrine's `
 transaction-doctrine's `controller_routes`: the invoker answers the conflict itself, so a route-level unit never sees
 it, and replaying the request would consume the write budget and write the audit row twice. See
 [USAGE.md](USAGE.md#write-units).
+
+## Runtime settings (REQ-RUNTIME-004)
+
+**No setting of this bundle can come from the database.** They are security controls of an endpoint that agents call,
+limits that protect the system, and compile-time wiring. What a host changes at runtime (who may call which tool, the
+budgets, whether the endpoint is available now) is asked to its own services on every request: see [Hooks](#hooks).
+
+| Key | Type | Default | Secret | Env-only | Why env-only |
+| --- | --- | --- | --- | --- | --- |
+| `enabled`, `path` | bool / string | `false` / `/mcp` | no | yes | compile-time wiring: whether the route exists, and where |
+| `server_info.name`, `.title`, `.version` | string / string\|null / string | `app` / `null` / `0.0.0` | no | yes | identity of the server, part of the deployment |
+| `allowed_origins` | list | `[]` (a request with `Origin` gets 403) | no | yes | **security control**: which browser origins may call the endpoint |
+| `legacy.enabled`, `.versions` | bool / list | `true` / `['2025-11-25', '2025-06-18']` | no | yes | which protocol versions the endpoint accepts; validated when the container is built |
+| `cache.discover_ttl_ms`, `.tools_list_ttl_ms`, `.templates_list_ttl_ms`, `.resources_list_ttl_ms` | int (≥ 0, ms) | `300000` | no | yes | time limits: how long a client may reuse an answer |
+| `limits.max_body_bytes`, `.max_json_depth` | int (≥ 1024) / int (8–512) | `1048576` / `64` | no | yes | **security control** and size limits of a request |
+| `limits.max_text_chars`, `.max_list_rows`, `.max_result_bytes` | int (≥ 1) / int (≥ 1) / int (≥ 1024) | `100000` / `50` / `2097152` | no | yes | size limits of an answer |
+| `limits.slow_call_ms` | int (≥ 0, ms) | `2000` | no | yes | time limit above which a call is logged as slow |
+| `maintenance_retry_after` | int (≥ 1, s) | `60` | no | yes | `Retry-After` of the maintenance answer; needed while the database may be down |
+| `firewall_check` | bool | `true` | no | yes | **security control**: checks the firewall user; `false` is refused unless `kernel.debug` is true |
+| `write_unit.enabled` | bool | `false` | no | yes | compile-time wiring: whether write tools run in a write unit |
+| `hooks.authenticator`, `.authorizer`, `.rate_limiter`, `.availability`, `.principal_refresher` | string\|null | `null` (the authenticator is required when `enabled`) | no | yes | compile-time wiring: service ids |
+
+The bundle owns no secret: tokens belong to the host application.
