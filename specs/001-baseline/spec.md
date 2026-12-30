@@ -8,7 +8,7 @@
 **Configuration root**: `nowo_mcp_kit`  
 **Code inventory**: [`code-inventory.md`](code-inventory.md)  
 **Integrator spec**: [`docs/SPEC-DRIVEN-DEVELOPMENT.md`](../../docs/SPEC-DRIVEN-DEVELOPMENT.md)  
-**Source contract**: Beacon spec 219 (MCP server), contract v1.0 (decisions of 2026-11-08)
+**Source contract**: host application spec 219 (MCP server), contract v1.0 (decisions of 2026-11-08)
 
 ---
 
