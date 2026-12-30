@@ -144,3 +144,38 @@ clients get a retryable refusal instead of a broken call (FR-SEC-*, `maintenance
 
 - **FR-CONF-001** The official MCP conformance runner, pinned exactly, passes the `2026-07-28` and `2025-11-25`
   requirement sets against the demo, except the per-check entries of `tests/Conformance/expected-failures-*.yml`.
+
+## Success Criteria
+
+- **SC-001**: [`code-inventory.md`](code-inventory.md) maps every production file: **70/70** files under `src/` plus the
+  shipped route import `config/routes/mcp.yaml`.
+- **SC-002**: PHPUnit passes with 100 % coverage of `src/` (`composer test-coverage-100`).
+- **SC-003**: PHPStan reports no errors (`composer phpstan`).
+- **SC-004**: the official MCP conformance runner passes the `2026-07-28` and `2025-11-25` requirement sets against the
+  demo, apart from the listed expected failures (FR-CONF-001).
+- **SC-005**: the worker-mode test shows that no request data survives between requests with the kernel kept alive
+  (`tests/Integration/Kernel/WorkerModeTest.php`).
+
+## Non-goals
+
+Not offered by design in v1:
+
+- Sessions, SSE and a GET stream; answers are JSON only.
+- Prompts, completions, logging, sampling, elicitation, multi round-trip requests, subscriptions and progress.
+- Binary, image or audio content in tool results and resources.
+- OAuth: the host checks a Bearer token through its authenticator hook, and clients that only speak OAuth cannot
+  connect. The bundle stores no tokens.
+- Ready-made tools: the host registers them.
+
+## Validation commands
+
+```bash
+make cs-check            # PHP-CS-Fixer (dry run)
+make rector-dry          # Rector (dry run)
+make phpstan             # PHPStan
+make validate-phpdoc     # PHPDoc on every class and public method of src/
+make igor                # worker-mode audit
+make test-coverage-100   # PHPUnit, 100 % of src/
+make test-conformance    # MCP conformance runner and SDK client against the demo
+make release-check       # the release gate
+```
