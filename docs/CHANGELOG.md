@@ -6,6 +6,7 @@ All notable changes to this project are documented here. The format follows
 ## Table of contents
 
 - [[Unreleased]](#unreleased)
+- [[1.4.0] - 2026-12-31](#140---2026-12-31)
 - [[1.3.1] - 2026-12-16](#131---2026-12-16)
 - [[1.3.0] - 2026-11-29](#130---2026-11-29)
 - [[1.2.0] - 2026-11-18](#120---2026-11-18)
@@ -14,11 +15,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-31
+
 ### Fixed
 
 - **`firewall_check` takes a literal value.** The rule that accepts `false` only with `kernel.debug` could not read the value of an
   environment variable (`%env(bool:NAME)%`). The build now stops with a message that names the option. A literal, or a
-  `%parameter%` that holds a literal, works as before. See [UPGRADING](UPGRADING.md#unreleased).
+  `%parameter%` that holds a literal, works as before. See [UPGRADING](UPGRADING.md#to-140).
 
 ## [1.3.1] - 2026-12-16
 

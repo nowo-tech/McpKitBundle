@@ -3,12 +3,21 @@
 ## Table of contents
 
 - [Unreleased](#unreleased)
+- [To 1.4.0](#to-140)
 - [Upgrading to 1.3.0](#upgrading-to-130)
 - [Upgrading to the next minor (write units)](#upgrading-to-the-next-minor-write-units)
 - [Upgrading to 1.1.0](#upgrading-to-110)
 - [Adopting 1.0.0](#adopting-100)
 
 ## Unreleased
+
+## To 1.4.0
+
+From **1.3.1**:
+
+```bash
+composer update nowo-tech/mcp-kit-bundle
+```
 
 From **1.3.1**. Nothing to do when `firewall_check` is unset, a literal or a `%parameter%` that holds a literal.
 
