@@ -41,6 +41,7 @@ use Symfony\Component\DependencyInjection\Reference;
 use function array_map;
 use function array_values;
 use function interface_exists;
+use function is_bool;
 use function strtolower;
 
 /**
@@ -70,7 +71,7 @@ final class NowoMcpKitExtension extends Extension
      */
     public function load(array $configs, ContainerBuilder $container): void
     {
-        /** @var array{enabled: bool, path: string, server_info: array{name: string, title: string|null, version: string}, allowed_origins: list<string>, legacy: array{enabled: bool, versions: list<string>}, cache: array{discover_ttl_ms: int, tools_list_ttl_ms: int, templates_list_ttl_ms: int, resources_list_ttl_ms: int}, limits: array{max_body_bytes: int, max_json_depth: int, max_text_chars: int, max_list_rows: int, max_result_bytes: int, slow_call_ms: int}, maintenance_retry_after: int, firewall_check: bool, write_unit: array{enabled: bool}, hooks: array{authenticator: string|null, authorizer: string|null, rate_limiter: string|null, availability: string|null, principal_refresher: string|null}} $config */
+        /** @var array{enabled: bool, path: string, server_info: array{name: string, title: string|null, version: string}, allowed_origins: list<string>, legacy: array{enabled: bool, versions: list<string>}, cache: array{discover_ttl_ms: int, tools_list_ttl_ms: int, templates_list_ttl_ms: int, resources_list_ttl_ms: int}, limits: array{max_body_bytes: int, max_json_depth: int, max_text_chars: int, max_list_rows: int, max_result_bytes: int, slow_call_ms: int}, maintenance_retry_after: int, firewall_check: bool|string, write_unit: array{enabled: bool}, hooks: array{authenticator: string|null, authorizer: string|null, rate_limiter: string|null, availability: string|null, principal_refresher: string|null}} $config */
         $config = $this->processConfiguration(new Configuration(), $configs);
 
         $container->setParameter('nowo_mcp_kit.enabled', $config['enabled']);
@@ -88,6 +89,10 @@ final class NowoMcpKitExtension extends Extension
             throw new InvalidConfigurationException('nowo_mcp_kit.hooks.authenticator is required when nowo_mcp_kit.enabled is true (the bundle stores no tokens).');
         }
 
+        // An environment variable is a placeholder string here: the next rule could not see its value.
+        if (!is_bool($config['firewall_check'])) {
+            throw new InvalidConfigurationException('"nowo_mcp_kit.firewall_check" must be a literal true or false (or a %parameter% that holds one): it is checked while the container is built, so an environment variable such as "%env(bool:NAME)%" is refused. To set it per environment, use when@<env> or config/packages/<env>/.');
+        }
         if (!$config['firewall_check'] && (!$container->hasParameter('kernel.debug') || $container->getParameter('kernel.debug') !== true)) {
             throw new InvalidConfigurationException('nowo_mcp_kit.firewall_check: false is for tests only and is refused unless kernel.debug is true (it removes the check that ties the token to the firewall user).');
         }

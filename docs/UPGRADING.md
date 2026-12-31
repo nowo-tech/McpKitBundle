@@ -2,10 +2,21 @@
 
 ## Table of contents
 
+- [Unreleased](#unreleased)
 - [Upgrading to 1.3.0](#upgrading-to-130)
 - [Upgrading to the next minor (write units)](#upgrading-to-the-next-minor-write-units)
 - [Upgrading to 1.1.0](#upgrading-to-110)
 - [Adopting 1.0.0](#adopting-100)
+
+## Unreleased
+
+From **1.3.1**. Nothing to do when `firewall_check` is unset, a literal or a `%parameter%` that holds a literal.
+
+**`firewall_check` as an environment variable** (`%env(bool:NAME)%`), directly or through a parameter: the build now stops with
+`"nowo_mcp_kit.firewall_check" must be a literal true or false`. Until now the variable was read at run time: with `0`, `false`, an
+empty value or a typo the endpoint did not compare the user of the token with the user of the firewall, also without
+`kernel.debug`. Remove the option (the default is `true`). **If the variable was off, requests that do not go through a secured,
+stateless firewall now get a 500:** check the firewall of the endpoint before you deploy.
 
 ## Upgrading to 1.3.0
 

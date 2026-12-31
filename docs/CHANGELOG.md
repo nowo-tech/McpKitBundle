@@ -14,6 +14,12 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- **`firewall_check` takes a literal value.** The rule that accepts `false` only with `kernel.debug` could not read the value of an
+  environment variable (`%env(bool:NAME)%`). The build now stops with a message that names the option. A literal, or a
+  `%parameter%` that holds a literal, works as before. See [UPGRADING](UPGRADING.md#unreleased).
+
 ## [1.3.1] - 2026-12-16
 
 ### Fixed
